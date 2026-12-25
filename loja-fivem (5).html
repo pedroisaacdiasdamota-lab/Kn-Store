@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>kn store</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 2 60 18v28L32 62 4 46V18z' fill='%2310132a' stroke='%238da6ff' stroke-width='3'/%3E%3Cpath d='M20 16h8v13l12-13h10L35 32l15 16H40L28 35v13h-8z' fill='%23fff'/%3E%3C/svg%3E">
+<meta name="claude:search" content="Modelo de loja virtual para mods de FiveM, no estilo Central Cart. Dá para filtrar produtos, montar o carrinho, aplicar cupom e simular o pagamento por Pix. Visual escuro com destaque azul.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@1&family=Inter:wght@400;600;800&display=swap');
+:root{box-sizing:border-box;color-scheme:dark;--bg:#0d1020;--card:#171b31;--line:#2a3050;--txt:#eef0fa;--mut:#9aa1c2;--ac:#4c6fff;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 Inter,system-ui,sans-serif;background:radial-gradient(ellipse at 15% 25%,#4c62b0aa,transparent 45%),radial-gradient(ellipse at 70% 80%,#2b4290aa,transparent 45%),var(--bg);background-attachment:fixed;min-height:100vh}
+header{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:2;background:#1a2040e6;border:1px solid var(--line);border-radius:99px;width:calc(100% - 24px);padding:10px 20px}
+header strong{font:24px Anton,Impact,sans-serif}
+header button,nav button{border-radius:99px}
+.banner{text-align:center;padding:72px 0}
+.banner h1{font:400 clamp(48px,10vw,100px)/1 Anton,Impact,sans-serif;text-transform:uppercase}
+.banner em{display:block;font:italic 400 1em 'Instrument Serif',serif;text-transform:none;color:#8da6ff}
+.info h3,.price{font-family:Anton,Impact,sans-serif;font-weight:400}
+.cupom{border:1px dashed var(--ac);border-radius:99px;display:inline-block;padding:8px 18px}
+header,main,footer{max-width:1100px;margin:auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+button,input{font:inherit;color:inherit;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:10px 14px}
+button{cursor:pointer;font-weight:600}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff}
+.banner h1{margin:0}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 16px}
+nav .on{border-color:var(--ac)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.art{aspect-ratio:16/10;display:grid;place-items:center;font-size:30px;font-weight:800}
+.info{padding:14px}.info h3{margin:0;font-size:16px}
+.price{font-size:20px;font-weight:800;margin:6px 0 10px}
+.info button{width:100%}
+dialog{color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:14px;width:min(440px,94vw);padding:20px}
+dialog::backdrop{background:#000a}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0}
+dialog input{width:100%;margin:4px 0;background:var(--bg)}
+.mut{color:var(--mut);font-size:13px}
+.side{position:fixed;top:35%;font:clamp(40px,4vw,70px)/1.05 Anton,sans-serif;color:#8da6ff66;width:1ch;word-break:break-all;text-align:center;pointer-events:none}
+@media(max-width:1300px){.side{display:none}}
+.destaque{background:#1a2040cc;border:1px solid var(--line);border-radius:28px;padding:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;align-items:center}
+.destaque h2{font:400 clamp(44px,7vw,80px)/1 Anton,sans-serif;margin:0}
+.destaque .art{border-radius:18px}
+.faixa{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border-radius:12px;overflow:hidden}
+.faixa div{background:var(--card);padding:14px}
+.item{position:relative}
+.selo{position:absolute;top:10px;left:10px;background:#0d1020;border-radius:99px;padding:2px 10px;font-size:12px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:10px 0}
+#busca{width:100%;border-radius:99px;margin-bottom:16px}
+.item{transition:transform .2s,border-color .2s}.item:hover{transform:translateY(-4px);border-color:var(--ac)}
+.art{text-shadow:0 0 18px #fff9;font-family:Anton,sans-serif;text-transform:uppercase;cursor:pointer}
+s{color:var(--mut);font-size:14px}
+.encomenda{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;margin:24px 0}
+#copiar{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));border-radius:99px;background:#0d1020;z-index:3}
+footer a{color:var(--mut);margin-right:16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:24px 0}
+.tiles button{height:110px;text-align:left;background:linear-gradient(120deg,#223066,#10132a);font:24px Anton,sans-serif}
+.edicao{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+dialog.prod{width:100%;max-width:100%;height:100%;max-height:100%;border:0;border-radius:0;background:radial-gradient(ellipse at 15% 25%,#35488a,transparent 50%),var(--bg);padding:24px max(16px,calc(50% - 550px))}
+.prod .topo{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.prod .art{border-radius:14px;font-size:48px}
+.prod .faixa{margin:16px 0}
+.item{cursor:pointer}
+.tela{aspect-ratio:16/8;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,#27408f,#0d1020 70%)}
+.painel{width:min(320px,86%);background:#10132aee;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13px}
+.painel div{display:flex;justify-content:space-between;margin:6px 0}
+.painel progress{width:100%;accent-color:var(--ac)}
+header,header>*{transition:background .25s,border-color .25s,padding .25s}
+header>*{border:1px solid transparent;border-radius:99px}
+header a{color:var(--txt);text-decoration:none;margin:0 8px}
+header.min{background:transparent;border-color:transparent;max-width:none;padding:4px 8px}
+header.min>*{background:#1a2040ee;border-color:var(--line);padding:6px 16px}
+.links{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+#nome svg{width:32px;height:32px;vertical-align:-7px}
+.banner svg{width:140px;height:140px;filter:drop-shadow(0 0 24px #4c6fff)}
+#pontos{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#player{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:3;display:flex;align-items:center;gap:10px;background:#1a2040ee;border:1px solid var(--line);border-radius:99px;padding:6px 16px 6px 6px}
+#som{width:40px;height:40px;padding:8px;border-radius:50%;background:#fff;color:#0d1020}
+#eq{display:flex;gap:3px;align-items:flex-end;height:16px}#eq i{width:3px;height:5px;background:#fff}
+#player.on #eq i{animation:eq .7s infinite alternate}#eq i:nth-child(2){animation-delay:.2s!important}#eq i:nth-child(3){animation-delay:.4s!important}
+@keyframes eq{to{height:16px}}
+#vol{width:80px;padding:0;accent-color:#fff}
+.links svg{width:20px;height:20px;display:block;margin:auto}
+.links>*{display:flex;align-items:center;gap:4px}
+.rev{opacity:0;transform:translateY(40px);transition:opacity .7s,transform .7s}.rev.ver{opacity:1;transform:none}
+.ver .faixa>div{animation:sobe .6s both}.ver .faixa>div:nth-child(2){animation-delay:.15s}.ver .faixa>div:nth-child(3){animation-delay:.3s}.ver .faixa>div:nth-child(4){animation-delay:.45s}
+@keyframes sobe{from{opacity:0;transform:translateY(20px)}}
+@media(prefers-reduced-motion:reduce){.rev{opacity:1;transform:none;transition:none}.ver .faixa>div,#eq i{animation:none!important}}
+.art{position:relative;place-items:start center;padding-top:8px}
+.art::after,.tela::after{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 90'%3E%3Cellipse cx='100' cy='76' rx='92' ry='7' fill='%23000' opacity='.5'/%3E%3Cpath d='M12 66V52l28-8 30-22h50l34 22 34 8v14z' fill='%23dfe6ff'/%3E%3Cpath d='M74 27h20v17H52zm26 0h18l24 17h-42z' fill='%2318224a'/%3E%3Ccircle cx='50' cy='66' r='13' fill='%23080a14' stroke='%23889' stroke-width='4'/%3E%3Ccircle cx='150' cy='66' r='13' fill='%23080a14' stroke='%23889' stroke-width='4'/%3E%3C/svg%3E") center bottom/75% no-repeat}
+.tela{position:relative}.tela::after{opacity:.35}.painel{position:relative;z-index:1}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+.links>*{padding:8px 14px;border:1px solid transparent;border-radius:99px;background:transparent;transition:background .3s,transform .2s}
+header .links>.on{background:#050714;border-color:var(--line)}
+.links>:active{transform:scale(.94)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+dialog{opacity:0;transform:translateY(24px);transition:opacity .4s,transform .4s,overlay .4s allow-discrete,display .4s allow-discrete}
+dialog[open]{opacity:1;transform:none}
+dialog::backdrop{opacity:0;transition:opacity .4s,overlay .4s allow-discrete,display .4s allow-discrete}
+dialog[open]::backdrop{opacity:1}
+@starting-style{dialog[open]{opacity:0;transform:translateY(24px)}dialog[open]::backdrop{opacity:0}}
+@media(prefers-reduced-motion:reduce){dialog,dialog::backdrop{transition:none}}
+.art.mini{width:72px;height:72px;flex:none;aspect-ratio:1;border-radius:10px;padding:0;cursor:default}
+.art.mini::after{background-position:center;background-size:90%}
+#entrada{position:fixed;inset:0;z-index:10;display:grid;place-content:center;justify-items:center;transition:opacity .8s;animation:surge 1.2s}
+#entrada.sai{opacity:0;pointer-events:none}
+@keyframes surge{from{opacity:0}}
+body>header,body>main,body>footer,body>#player{transition:opacity 1.2s,visibility 1.2s,background .25s,border-color .25s,padding .25s}
+body.fechado{overflow:hidden}body.fechado>header,body.fechado>main,body.fechado>footer,body.fechado>#player{opacity:0;visibility:hidden}
+#entrada button{border-radius:99px;padding:14px 36px}
+main h2{font:400 clamp(34px,6vw,64px)/1.05 Anton,Impact,sans-serif;text-transform:uppercase;margin:32px 0 16px}
+main h2 em{font-family:'Instrument Serif',serif;text-transform:none}
+#trilho{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+#trilho article{flex:0 0 min(320px,85%);scroll-snap-align:start;border:1px solid var(--line);border-radius:18px;padding:24px;background:#1a204099;font:italic 22px 'Instrument Serif',serif}
+.seta{border-radius:50%;width:44px;height:44px;margin:12px 8px 0 0}
+footer{border-top:1px solid var(--line);margin-top:48px}
+footer a{display:inline-block}
+#entrada h2{margin:0;text-align:center;font:400 clamp(44px,9vw,104px)/1.05 Anton,Impact,sans-serif;text-transform:uppercase;padding:0 16px}
+#entrada em{display:block;font-family:'Instrument Serif',serif;text-transform:none;color:#8da6ff}
+#entrada button{margin-top:16px}
+body>footer.rev:not(.ver){opacity:0}
+.item .art,.prod .art{place-items:center start;padding:0 16px;font-size:34px;line-height:1.05}
+.art em{display:block;font:italic 400 .75em 'Instrument Serif',serif;text-transform:none}
+.item .art::after{background-position:right bottom;background-size:58%}
+.art>span{position:relative;z-index:1}
+.valor{margin-top:6px;color:var(--mut);font-size:14px}.valor b{color:var(--txt)}
+#brilho{position:fixed;left:0;top:0;width:360px;height:360px;margin:-180px;border-radius:50%;background:radial-gradient(circle,#4c6fff55,transparent 70%);pointer-events:none;z-index:-1;opacity:0;transition:opacity .3s}
+@media(prefers-reduced-motion:reduce){.item{transition:none}}
+.destaque,.item,details,.encomenda,.edicao,#trilho article,.tiles button,.faixa div,#busca{background:#ffffff0a;border-color:#ffffff1a;backdrop-filter:blur(10px)}
+.faixa{background:#ffffff14}
+header,header.min>*,#player{background:#1a204055;border-color:#ffffff1f;backdrop-filter:blur(14px)}
+header.min{background:transparent;backdrop-filter:none;border-color:transparent}
+header{padding:4px 16px}header.min>*{padding:2px 12px}
+header .links>*{padding:6px 12px}
+#busca{display:block;width:260px;margin-left:auto}
+@media(min-width:900px){#busca{margin-top:-56px;position:relative}}
+@media(max-width:600px){#busca{width:100%}}
+#cats button{font-size:12px;text-transform:uppercase;background:#ffffff0a;border-color:#ffffff1a;padding:6px 14px}
+#cats button.on{background:#050714}
+</style>
+</head>
+<body class="fechado">
+<canvas id="pontos" aria-hidden="true"></canvas><div id="player"><button id="som" aria-label="Tocar música"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="onda" d="M16 9l5 6m0-6l-5 6"/></svg></button><span id="eq" aria-hidden="true"><i></i><i></i><i></i></span><strong id="estado">Mudo</strong><input id="vol" type="range" min="0" max="100" value="40" aria-label="Volume"></div>
+<span id="topo"></span>
+<div id="entrada"><h2>Seja bem-vindo <em>na kn store.</em></h2><button class="p" autofocus onclick="const t=this.parentNode;t.classList.add('sai');document.body.classList.remove('fechado');setTimeout(()=>t.remove(),900)">Entrar na loja</button></div>
+<div id="brilho" aria-hidden="true"></div>
+<header><strong id="nome"></strong><span class="links"><a href="#topo" aria-label="Início" title="Início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8M5 10v11h14V10"/></svg></a><button id="lupa" aria-label="Pesquisar" title="Pesquisar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg></button><button id="abrir" aria-label="Carrinho" title="Carrinho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8h14l-1 13H6zM9 8a3 3 0 016 0"/></svg><span id="qtd">0</span></button><a href="#aval" aria-label="Avaliações" title="Avaliações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l3 6 6 1-4.5 4 1 7-5.500-3-5.500 3 1-7L3 10l6-1z"/></svg></a><a href="#faq" aria-label="Dúvidas" title="Dúvidas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 116 1c-2 1-3 2-3 4m0 3v.5"/></svg></a></span></header>
+<main>
+<section class="banner"><h1>Seu FiveM <em>mais bonito.</em></h1><p>Gráficos, packs de edição e placas. Pagamento no Pix.</p></section>
+<section class="destaque"><div><h2>Gráficos</h2><p>Leves para FPS alto ou pesados para fotos e clipes. Escolha o seu.</p></div><div><div class="art" data-ver="0" style="background:linear-gradient(135deg,#2d63b8,#10132a)">Inverno</div><p class="price">R$ 90,00</p></div><div class="faixa"><div>Jogo<br><strong>GTA V no FiveM</strong></div><div>Entrega<br><strong>Pelo Discord</strong></div><div>Pagamento<br><strong>Pix</strong></div><div>Suporte<br><strong>No Discord</strong></div></div></section>
+<h2>Todos os <em>gráficos.</em></h2>
+<nav id="cats"></nav>
+<input id="busca" type="search" placeholder="Buscar produto" aria-label="Buscar produto">
+<div class="grid" id="grid"></div>
+<section class="encomenda"><h2>Não achou <em>o seu?</em></h2><p>Peça um gráfico com as suas referências.</p><button class="p" data-enc>Encomendar gráfico</button></section>
+<h2>Você também pode gostar</h2><div class="grid" id="mais"></div>
+<section class="edicao"><h2>Edite como <em>um profissional.</em></h2><div class="tela" role="img" aria-label="Exemplo de painel de exportação de vídeo"><div class="painel"><strong id="titulo">Render</strong><div>Resolução<b>1920 × 1080</b></div><div>Quadros<b>60 fps</b></div><div>Formato<b>MP4</b></div><progress value="70" max="100"></progress></div></div><nav><button data-aba="Predefinições de exportação para clipes nítidos.">Render</button><button data-aba="Transições para ligar as cenas da perseguição.">Transições</button><button data-aba="Efeitos para destacar os melhores momentos.">Efeitos</button></nav><p id="aba" aria-live="polite">Predefinições de exportação para clipes nítidos.</p></section>
+<div class="tiles"><button data-cat="Gráficos">Gráficos</button><button data-cat="Packs">Packs</button><button data-cat="Liverys">Liverys</button><button data-enc>Encomendar</button></div>
+<h2 id="aval">Quem comprou, <em>conta.</em></h2><section><div id="trilho"><article>☆☆☆☆☆<p>Espaço para a primeira avaliação.</p></article><article>☆☆☆☆☆<p>Comprou? Conte como foi.</p></article><article>☆☆☆☆☆<p>Sua opinião aparece aqui.</p></article><article>☆☆☆☆☆<p>Envie pelo nosso Discord.</p></article></div><button class="seta" aria-label="Anterior" onclick="document.getElementById('trilho').scrollBy({left:-336,behavior:'smooth'})">‹</button><button class="seta" aria-label="Próximo" onclick="document.getElementById('trilho').scrollBy({left:336,behavior:'smooth'})">›</button></section>
+<h2 id="faq">Dúvidas <em>frequentes.</em></h2>
+<details><summary>Como recebo o produto?</summary><p>Pelo Discord, depois que o pagamento for confirmado.</p></details>
+<details><summary>Preciso de conta no Discord?</summary><p>Sim, informe seu usuário no carrinho.</p></details>
+</main>
+<footer class="mut"><p><strong>© 2026 kn store</strong></p><p><a href="#grid">Loja</a><a href="#aval">Avaliações</a><a href="#faq">Dúvidas</a><a href="https://discord.gg/reQjH47PYE" target="_blank" rel="noopener">Discord ↗</a></p>Loja de demonstração. Não afiliada à Rockstar Games ou Cfx.re.</footer>
+
+<dialog id="dlg"></dialog>
+<script>
+// Edite aqui o nome, o cupom e os produtos
+const LOJA="kn store", CUPOM={codigo:"NATAL15",desconto:.15};
+const LOGO='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 2 60 18v28L32 62 4 46V18z" fill="#10132a" stroke="#8da6ff" stroke-width="3"/><path d="M20 16h8v13l12-13h10L35 32l15 16H40L28 35v13h-8z" fill="#eef0fa"/></svg>';
+const P=[
+["Gráfico Inverno","Gráficos",90,210],
+["Gráfico Neon","Gráficos",75,265,90],
+["Gráfico Leve FPS","Gráficos",65,190,80],
+["Pack de Edição","Packs",25,230,40],
+["Pack Speed","Packs",40,350],
+["Placa Personalizada","Outros",7,45,10],
+["Gráfico Global","Gráficos",65,48,90],
+["Livery Sob Medida","Liverys",30,160]];
+const $=id=>document.getElementById(id), R=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+let cart={},cat="Todos",off=0;
+$('nome').innerHTML=LOGO;document.title=LOJA;
+function rotulo(n){const[a,...r]=n.split(' ');return `<span><em>${a}</em>${r.join(' ')}</span>`}
+function lista(){
+ $('cats').innerHTML=["Todos",...new Set(P.map(p=>p[1]))].map(c=>`<button data-cat="${c}" class="${c==cat?'on':''}">${c}</button>`).join('');
+ $('grid').innerHTML=P.map((p,i)=>(cat=="Todos"||p[1]==cat)&&p[0].toLowerCase().includes($('busca').value.toLowerCase())?`<article class="item">${p[4]?`<span class="selo">-${Math.round(100-p[2]/p[4]*100)}%</span>`:''}<div class="art" data-ver="${i}" style="background:linear-gradient(135deg,hsl(${p[3]} 65% 38%),#10132a)">${rotulo(p[0])}</div><div class="info"><h3>${p[0]}</h3><div class="valor"><b>${R(p[2])}</b> · à vista no Pix ${p[4]?`<s>${R(p[4])}</s>`:''}</div></div></article>`:'').join('');
+}
+const total=()=>Object.entries(cart).reduce((s,[i,q])=>s+P[i][2]*q,0)*(1-off);
+const conta=()=>$('qtd').textContent=Object.values(cart).reduce((a,b)=>a+b,0);
+function carrinho(msg=''){
+ $('dlg').className='prod';
+ const it=Object.entries(cart);
+ $('dlg').innerHTML=`<h2>Carrinho</h2>`+(it.length?it.map(([i,q])=>`<div class="row"><div class="art mini" style="background:linear-gradient(135deg,hsl(${P[i][3]} 65% 38%),#10132a)"></div><span style="flex:1">${q}x<br><strong>${P[i][0]}</strong></span><span>${R(P[i][2]*q)} <button data-del="${i}" aria-label="Remover um">−</button></span></div>`).join('')+
+ `<div class="row cupom"><span>15% com o cupom <strong>NATAL15</strong></span><button data-usar>${off?'Aplicado':'Usar cupom'}</button></div><div class="row"><strong>Total</strong><strong>${R(total())}</strong></div><button class="p" data-comprar style="width:100%" ${msg?'hidden':''}>Comprar agora</button>
+ <div id="dados" ${msg?'':'hidden'}><div class="row"><input id="cup" placeholder="Cupom"><button data-cup>Aplicar</button></div><div class="mut">${msg}</div>
+ <form id="f"><input required placeholder="Nome completo"><input required type="email" placeholder="E-mail"><input required placeholder="Usuário do Discord"><button class="p" style="width:100%">Ir para o Pix</button></form></div>`:'<p>Seu carrinho está vazio. Escolha um produto.</p>')+`<button data-close style="margin-top:8px;width:100%">Fechar</button>`;
+ if(!$('dlg').open)$('dlg').showModal();
+}
+document.addEventListener('input',e=>{if(e.target.id=='busca')lista()});
+function janela(h){$('dlg').className='';$('dlg').innerHTML=h+'<button data-close style="width:100%;margin-top:8px">Fechar</button>';if(!$('dlg').open)$('dlg').showModal()}
+document.addEventListener('click',e=>{
+ const v=e.target.closest('button')?null:e.target.closest('.item,[data-ver]');
+ if(v){const i=v.dataset.ver??v.querySelector('[data-ver]').dataset.ver,p=P[i];janela(`<div class="topo"><div class="art" style="background:linear-gradient(135deg,hsl(${p[3]} 65% 38%),#10132a)">${p[0].split(' ').pop()}</div><div><p class="mut">${p[1]} para FiveM</p><h2>${p[0]}</h2><p class="price">${R(p[2])} ${p[4]?`<s>${R(p[4])}</s>`:''}</p><p class="mut">À vista no Pix</p><button class="p" data-pedido="${i}" style="width:100%">Continuar para o pedido</button><button data-add="${i}" style="width:100%;margin-top:8px">Adicionar ao carrinho</button></div></div><div class="faixa"><div>Jogo<br><strong>GTA V no FiveM</strong></div><div>Entrega<br><strong>Pelo Discord</strong></div><div>Pagamento<br><strong>Pix</strong></div><div>Suporte<br><strong>No Discord</strong></div></div><h3>O que vem no pedido</h3><p>Arquivo do produto e instruções de instalação. Na dúvida se roda no seu PC, fale com o suporte antes de comprar.</p>`);$('dlg').className='prod'}
+ if(e.target.closest('[data-enc]'))janela('<h2>Encomendar gráfico</h2><p>Abra um ticket no <a style="color:#8da6ff" href="https://discord.gg/reQjH47PYE" target="_blank" rel="noopener">Discord da loja</a> e envie suas referências.</p>');
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.cat){cat=d.cat;lista();$('cats').scrollIntoView({behavior:'smooth'})}
+ if(d.aba){$('aba').textContent=d.aba;$('titulo').textContent=b.textContent}
+ if(d.pedido){cart[d.pedido]=cart[d.pedido]||1;conta();carrinho(' ')}
+ if(d.add){cart[d.add]=(cart[d.add]||0)+1;conta();carrinho()}
+ if(d.del){if(!--cart[d.del])delete cart[d.del];conta();carrinho()}
+ if('cup'in d){const ok=$('cup').value.trim().toUpperCase()==CUPOM.codigo;off=ok?CUPOM.desconto:0;carrinho(ok?'Cupom aplicado.':'Cupom inválido. Confira o código.')}
+ if('comprar'in d){b.hidden=true;$('dados').hidden=false}
+ if('usar'in d){off=CUPOM.desconto;carrinho()}
+ if('close'in d)$('dlg').close();
+ if(b.id=='abrir')carrinho();
+});
+document.addEventListener('submit',e=>{e.preventDefault();
+ $('dlg').innerHTML=`<h2>Pagamento por Pix</h2><p class="price">${R(total())}</p><p class="mut">${off?'Cupom NATAL15 aplicado (-15%).':'Cupom disponível no carrinho: NATAL15 (-15%).'}</p><p>Demonstração: nenhum valor é cobrado. O QR Code real aparece aqui depois de integrar um provedor de pagamento.</p><button data-close style="width:100%">Fechar</button>`;
+});
+lista();
+document.addEventListener('click',e=>{if(!e.target.closest('button,a,summary,.item'))return;ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(600,t+.07);g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.09)},true);
+document.querySelector('.links').addEventListener('click',e=>{const x=e.target.closest('.links>*');if(!x)return;for(const o of x.parentNode.children)o.classList.toggle('on',o===x)});
+$('nome').setAttribute('aria-label','KNX');
+const cv=$('pontos'),cx=cv.getContext('2d'),pts=Array.from({length:70},()=>[Math.random(),Math.random(),Math.random()*1.6+.4]),parado=matchMedia('(prefers-reduced-motion:reduce)').matches;
+(function anima(){cv.width=innerWidth;cv.height=innerHeight;cx.fillStyle='#fff8';for(const p of pts){if(!parado)p[1]=(p[1]-p[2]*.0004+1)%1;cx.beginPath();cx.arc(p[0]*cv.width,p[1]*cv.height,p[2],0,7);cx.fill()}if(!parado)requestAnimationFrame(anima)})();
+function estado(on){$('player').classList.toggle('on',on);$('estado').textContent=on?'Tocando':'Mudo';$('onda').setAttribute('d',on?'M16 8a6 6 0 010 8':'M16 9l5 6m0-6l-5 6');$('som').setAttribute('aria-label',on?'Silenciar':'Tocar música')}
+let ac,toque,n=0,t0=0;
+$('som').onclick=()=>{const b=$('som');if(toque){clearInterval(toque);toque=0;estado(false);return}
+ac=ac||new AudioContext();ac.resume();toque=setInterval(()=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=[220,261.6,329.6,440,392,329.6,261.6,196][n++%8];g.gain.setValueAtTime(Math.max(.001,$('vol').value*.0015*Math.min(1,.05+(t-t0)/10)),t);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g).connect(ac.destination);o.start();o.stop(t+.6)},320);t0=ac.currentTime;estado(true)};
+const iniciar=e=>{if(e.target.closest&&e.target.closest('#player'))return;removeEventListener('pointerdown',iniciar,true);removeEventListener('keydown',iniciar,true);if(!toque)$('som').click()};
+addEventListener('pointerdown',iniciar,true);addEventListener('keydown',iniciar,true);
+try{ac=new AudioContext();if(ac.state=='running')$('som').click()}catch{}
+$('lupa').onclick=()=>{$('busca').scrollIntoView({block:'center'});$('busca').focus({preventScroll:true})};
+const olho=new IntersectionObserver(l=>l.forEach(x=>x.target.classList.toggle('ver',x.isIntersecting)),{rootMargin:'0px 0px -60px'});
+document.querySelectorAll('main>*,footer').forEach(x=>{x.classList.add('rev');olho.observe(x)});
+addEventListener('scroll',()=>document.querySelector('header').classList.toggle('min',scrollY>60),{passive:true});
+document.addEventListener('pointermove',e=>{if(e.pointerType!='mouse')return;const b=$('brilho');b.style.opacity=1;b.style.transform=`translate(${e.clientX}px,${e.clientY}px)`});
+document.documentElement.addEventListener('mouseleave',()=>$('brilho').style.opacity=0);
+$('mais').innerHTML=[1,2,6,3].map(i=>`<article class="item"><div class="art" data-ver="${i}" style="background:linear-gradient(135deg,hsl(${P[i][3]} 65% 38%),#10132a)">${rotulo(P[i][0])}</div><div class="info"><h3>${P[i][0]}</h3><div class="price">${R(P[i][2])}</div></div></article>`).join('');
+</script>
+</body>
+</html>
